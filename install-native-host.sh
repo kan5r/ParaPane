@@ -8,7 +8,7 @@
 set -euo pipefail
 
 HERE="${0:A:h}"
-NAME="dev.paperpile_plamo.server"
+NAME="dev.parapane.server"
 AS="$HOME/Library/Application Support"
 # Chrome 系のブラウザごとの登録先（入っているものだけに登録する）
 BROWSERS=(
@@ -57,7 +57,7 @@ for b in "${BROWSERS[@]}"; do
   cat > "$dir/$NAME.json" <<JSON
 {
   "name": "$NAME",
-  "description": "ParaPane for Paperpile: 翻訳サーバーの起動・停止",
+  "description": "ParaPane: 翻訳サーバーの起動・停止",
   "path": "$HERE/native/plamo-host",
   "type": "stdio",
   "allowed_origins": ["chrome-extension://$ID/"]

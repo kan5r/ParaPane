@@ -69,7 +69,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // 翻訳サーバーの自動起動・停止（Native Messaging ホスト native/plamo-host 経由）
 // ======================================================================
 
-const HOST = "dev.paperpile_plamo.server";
+const HOST = "dev.parapane.server";
 const IDLE_CHECK = "plamo-idle-check";
 
 function hostCall(cmd, port) {

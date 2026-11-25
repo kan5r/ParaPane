@@ -57,7 +57,7 @@ for b in "${BROWSERS[@]}"; do
   cat > "$dir/$NAME.json" <<JSON
 {
   "name": "$NAME",
-  "description": "PLaMo Paper Side Translator: 翻訳サーバーの起動・停止",
+  "description": "ParaPane for Paperpile: 翻訳サーバーの起動・停止",
   "path": "$HERE/native/plamo-host",
   "type": "stdio",
   "allowed_origins": ["chrome-extension://$ID/"]

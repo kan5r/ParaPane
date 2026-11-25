@@ -1,4 +1,4 @@
-# PLaMo Paper Side Translator
+# ParaPane for Paperpile
 
 Paperpile の PDF ビューアの横にある Chrome のサイドパネルに、Mac 上で動く PLaMo 3 Translate の対訳を段落ごとに並べる拡張機能。
 
@@ -19,7 +19,7 @@ Python 環境の作成、モデルのダウンロード、サーバー自動起�
 1. Chrome で `chrome://extensions` を開く
 2. 右上の「デベロッパー モード」をオンにする
 3. 「パッケージ化されていない拡張機能を読み込む」で `extension` フォルダを選ぶ
-4. ツールバーのパズルアイコンから「PLaMo Paper Side Translator」をピン留めしておくと便利だ
+4. ツールバーのパズルアイコンから「ParaPane for Paperpile」をピン留めしておくと便利だ
 
 ### サーバーの自動起動と停止
 

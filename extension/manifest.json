@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "PLaMo Paper Side Translator",
+  "name": "ParaPane for Paperpile",
   "version": "0.4.2",
   "description": "Paperpile の PDF ビューアで選んだ文章を、ローカルの PLaMo 3 Translate でサイドパネルに翻訳します。",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuiF78TylnmW5VUy3HFkkBM0iBZvLuflxy+vt5SCSvGe7IvMAesKqSrFJsVscsl+m6sANS/sRsSX1fuf2FHPQ7q596LZt8oT4UY35jNx+oz43n5PLikL+0btaTKr58YJB/odr6ilbyeB4kKn1iGFg/NxamRICfAMaowLa3FPteJsxsATugG8+vnafiGCvq2dgeDQD62UiWS8E/2LQ9WPo3stiYnoLrjnW1OWDkauwRg3tD1Vs2hxjdHI69je1nOArtrofCi1Gu9b+YLZUJZ4xAAYrBxIA5u2a9pNbr2/cqdtpGmVQ9y8YrcF/6Rd+l/KNMqpWSSGDOXivSgz94+tmcwIDAQAB",
@@ -29,7 +29,7 @@
     "default_path": "panel.html"
   },
   "action": {
-    "default_title": "PLaMo 翻訳パネルを開く",
+    "default_title": "ParaPane を開く",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"

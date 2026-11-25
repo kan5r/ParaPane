@@ -1,0 +1,156 @@
+{
+  "2b": {
+    "load_s": 6.8,
+    "rows": {
+      "paper-abstract": {
+        "output": "大規模言語モデルは、学習時に見たものより長い入力に対して汎化できないことが多い。我々はこの失敗の原因を、絶対位置と内容を絡み合わせる位置エンコーディングにあると考え、両者を分離する相対的な手法を提案する。本手法は追加パラメータを必要とせず、1,000ステップ未満のファインチューニングで既存のチェックポイントに適用可能である。3つのロングコンテキストベンチマークにおいて、短いシーケンスのパープレキシティを維持しつつ、ロータリー埋め込みと比較して精度を最大12.4ポイント向上させた。さらに、関連する証拠がクエリから遠く離れた位置に現れる場合に向上幅が最大となることを示し、モデルが位置パターンを記憶するのではなく、より長い範囲にわたってアテンションを学習していることを示唆する。",
+        "ttft_s": 0.155,
+        "total_s": 1.706,
+        "prompt_tokens": 134,
+        "gen_tokens": 139,
+        "gen_tps": 89.8,
+        "peak_mem_gb": 2.88
+      },
+      "paper-method": {
+        "output": "ステップ $t$ における隠れ状態を $x_t$ とする。メモリを $m_t = \\alpha m_{t-1} + (1-\\alpha) x_t$ として更新する。ここで $\\alpha \\in [0, 1)$ は学習済みの減衰率である。直感的には、$\\alpha$ が小さいほどメモリは直近の入力を密接に追跡し、一方で 1 に近い値では長期的な要約が得られる。先行研究とは異なり、層間で $\\alpha$ を固定しない。第5節のアブレーションにより、この選択が改善の大部分に寄与していることが示されている。",
+        "ttft_s": 0.073,
+        "total_s": 1.386,
+        "prompt_tokens": 116,
+        "gen_tokens": 118,
+        "gen_tps": 90.1,
+        "peak_mem_gb": 2.88
+      },
+      "news": {
+        "output": "市議会は火曜日、予想を上回る建設費を理由に、新たな自転車専用レーン計画を来春まで延期することを7対2で可決した。会議室を埋め尽くした計画の支持者らは、今回の決定により、年間で最も混雑する時期にサイクリストが危険にさらされることになると訴えた。選挙戦で同計画を支持していた市長は、失望したとしつつも、3月までに修正予算案を議会に提出することを約束した。",
+        "ttft_s": 0.089,
+        "total_s": 0.977,
+        "prompt_tokens": 93,
+        "gen_tokens": 80,
+        "gen_tps": 90.5,
+        "peak_mem_gb": 2.88
+      },
+      "casual": {
+        "output": "正直、アップデートしようか迷ってたんだけど、結果的にゲームチェンジャーになったよ。唯一の難点は、新しい設定メニューが3階層も奥深くに埋もれてることで、機械に詳しくないと見つけるのはかなり大変。それでも、旧バージョンよりは断然こっちの方がいい。",
+        "ttft_s": 0.072,
+        "total_s": 0.599,
+        "prompt_tokens": 62,
+        "gen_tokens": 48,
+        "gen_tps": 91.6,
+        "peak_mem_gb": 2.88
+      },
+      "docs": {
+        "output": "リクエストがタイムアウトした場合、クライアントは指数バックオフを用いて最大3回まで再試行します。この動作を無効にするには、`max_retries` を 0 に設定してください。なお、再試行は GET や PUT などの冪等メソッドに対してのみ行われます。POST リクエストは、重複リソースが生成される可能性があるため、自動的に再試行されることはありません。",
+        "ttft_s": 0.087,
+        "total_s": 0.893,
+        "prompt_tokens": 73,
+        "gen_tokens": 73,
+        "gen_tps": 91.0,
+        "peak_mem_gb": 2.88
+      },
+      "email-ja": {
+        "output": "Thank you for your continued support. Regarding the matter we discussed the other day, after internal review, we have decided to pass this time. We sincerely apologize for not being able to meet your expectations. Should there be another opportunity, we would be delighted to hear from you.",
+        "ttft_s": 0.068,
+        "total_s": 0.53,
+        "prompt_tokens": 46,
+        "gen_tokens": 42,
+        "gen_tps": 91.6,
+        "peak_mem_gb": 2.88
+      },
+      "tech-ja": {
+        "output": "In this method, the input image is first divided into 16×16 patches, each of which is converted into an embedding vector via linear projection. These patches are then fed into a Transformer encoder with learnable positional embeddings. Compared to conventional convolutional neural networks, the weaker inductive bias makes pre-training on large-scale data essential.",
+        "ttft_s": 0.088,
+        "total_s": 0.771,
+        "prompt_tokens": 79,
+        "gen_tokens": 62,
+        "gen_tps": 91.1,
+        "peak_mem_gb": 2.88
+      },
+      "nuance-ja": {
+        "output": "What happened to that thing you mentioned yesterday? Looks like I'll make it in time, but depending on how they respond, I might have to redo it. Well, it'll work out somehow.",
+        "ttft_s": 0.066,
+        "total_s": 0.415,
+        "prompt_tokens": 39,
+        "gen_tokens": 32,
+        "gen_tps": 92.7,
+        "peak_mem_gb": 2.88
+      }
+    }
+  },
+  "8b": {
+    "load_s": 2.8,
+    "rows": {
+      "paper-abstract": {
+        "output": "大規模言語モデルは、学習時に見たものよりも長い入力に対して汎化できないことが多い。我々はこの失敗の原因を、絶対位置と内容を絡み合わせる位置エンコーディングにあると考え、両者を分離する相対的な手法を提案する。本手法は追加パラメータを必要とせず、1,000ステップ未満のファインチューニングで既存のチェックポイントに適用可能である。3つのロングコンテキストベンチマークにおいて、短いシーケンスにおけるパープレキシティを維持しつつ、ロータリー埋め込みと比較して精度を最大12.4ポイント向上させた。さらに、関連する根拠がクエリから遠く離れた位置にある場合に改善幅が最大となることを示し、これはモデルが位置パターンを記憶するのではなく、より広い範囲に注意を向けることを学習していることを示唆している。",
+        "ttft_s": 0.254,
+        "total_s": 4.246,
+        "prompt_tokens": 134,
+        "gen_tokens": 138,
+        "gen_tps": 34.6,
+        "peak_mem_gb": 6.67
+      },
+      "paper-method": {
+        "output": "ステップ $t$ における隠れ状態を $x_t$ とする。メモリは $m_t = \\alpha m_{t-1} + (1-\\alpha) x_t$ として更新する。ここで $\\alpha \\in [0, 1)$ は学習によって得られる減衰率である。直感的には、$\\alpha$ が小さいほどメモリは直近の入力を密接に追跡し、1に近い値では長期的な要約が得られる。先行研究とは異なり、我々は層間で $\\alpha$ を共通化しない。第5節のアブレーション分析により、この選択が改善の大部分に寄与していることが示される。",
+        "ttft_s": 0.201,
+        "total_s": 3.638,
+        "prompt_tokens": 116,
+        "gen_tokens": 119,
+        "gen_tps": 34.7,
+        "peak_mem_gb": 6.67
+      },
+      "news": {
+        "output": "市議会は火曜日、建設費が想定を上回ったことを理由に、新たな自転車専用レーン整備計画を来春まで延期することを7対2で可決した。会議室を埋め尽くした計画の支持者らは、今回の決定により、一年で最も混雑する時期にサイクリストが危険にさらされることになると訴えた。選挙戦中に同計画を支持していた市長は、失望したとしつつも、3月までに修正予算案を議会に提出すると約束した。",
+        "ttft_s": 0.195,
+        "total_s": 2.707,
+        "prompt_tokens": 93,
+        "gen_tokens": 87,
+        "gen_tps": 34.7,
+        "peak_mem_gb": 6.67
+      },
+      "casual": {
+        "output": "正直、アップデートするか迷ってたんだけど、結果的に大当たりだった。唯一の難点は、新しい設定メニューが3階層も奥深くに埋もれていることで、機械に詳しくない人は見つけるのに苦労すると思う。それでも、旧バージョンより断然こっちの方がいい。",
+        "ttft_s": 0.187,
+        "total_s": 1.497,
+        "prompt_tokens": 62,
+        "gen_tokens": 46,
+        "gen_tps": 35.3,
+        "peak_mem_gb": 6.67
+      },
+      "docs": {
+        "output": "リクエストがタイムアウトした場合、クライアントは指数バックオフを用いて最大3回まで再試行します。この動作を無効にするには、`max_retries` を 0 に設定してください。なお、再試行が行われるのは GET や PUT などのべき等メソッドのみであり、POST リクエストは重複リソースが作成される可能性があるため、自動的に再試行されることはありません。",
+        "ttft_s": 0.188,
+        "total_s": 2.197,
+        "prompt_tokens": 73,
+        "gen_tokens": 70,
+        "gen_tps": 35.0,
+        "peak_mem_gb": 6.67
+      },
+      "email-ja": {
+        "output": "Thank you for your continued support. Regarding the matter we discussed the other day, after internal review, we have decided to pass on it this time. We sincerely apologize for not being able to meet your expectations. Should another opportunity arise, we would be delighted if you would reach out to us again.",
+        "ttft_s": 0.178,
+        "total_s": 1.427,
+        "prompt_tokens": 46,
+        "gen_tokens": 44,
+        "gen_tps": 35.4,
+        "peak_mem_gb": 6.67
+      },
+      "tech-ja": {
+        "output": "This method first divides the input image into 16×16 patches and converts each patch into an embedding vector via linear projection. Next, these vectors are fed into a Transformer encoder after the addition of learnable positional embeddings. Compared to conventional convolutional neural networks, the weaker inductive bias makes pre-training on large-scale data indispensable.",
+        "ttft_s": 0.19,
+        "total_s": 1.993,
+        "prompt_tokens": 79,
+        "gen_tokens": 63,
+        "gen_tps": 35.1,
+        "peak_mem_gb": 6.67
+      },
+      "nuance-ja": {
+        "output": "What happened with that thing you mentioned yesterday? Looks like I'll make it in time, but depending on their response, I might have to do it all over again. Well, it'll work out somehow.",
+        "ttft_s": 0.174,
+        "total_s": 1.107,
+        "prompt_tokens": 39,
+        "gen_tokens": 33,
+        "gen_tps": 35.6,
+        "peak_mem_gb": 6.67
+      }
+    }
+  }
+}

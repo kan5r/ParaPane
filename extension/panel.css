@@ -1,0 +1,151 @@
+:root {
+  --bg: #fbfbfa;
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e3e3e0;
+  --card: #ffffff;
+  --accent: #2f6feb;
+  --src-bg: #f3f3f1;
+  --ok: #1f9d55;
+  --ng: #d14343;
+  --warn: #c88a12;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1b1d;
+    --fg: #ececee;
+    --muted: #9a9aa2;
+    --line: #2f2f33;
+    --card: #232326;
+    --accent: #6ea0ff;
+    --src-bg: #2a2a2e;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.7 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; }
+.status span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; }
+.dot.ok { background: var(--ok); }
+.dot.ng { background: var(--ng); }
+.actions { display: flex; gap: 6px; flex: none; }
+button {
+  font: inherit; font-size: 12px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.icon { padding: 3px 8px; }
+button.link { border: none; background: none; color: var(--muted); padding: 0 4px; }
+button.link:hover { color: var(--accent); }
+
+#settings {
+  position: fixed; top: var(--head-h, 41px); left: 0; right: 0; z-index: 4;
+  max-height: calc(100vh - var(--head-h, 41px)); overflow: auto;
+  display: grid; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--line);
+  background: var(--bg); box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  font-size: 12px;
+}
+#settings .row { display: flex; justify-content: flex-end; }
+#settings[hidden] { display: none; }
+#settings label { display: grid; gap: 2px; color: var(--muted); }
+#settings label.check { display: flex; gap: 6px; align-items: center; color: var(--fg); }
+select, input[type=url], input[type=text], textarea {
+  font: inherit; font-size: 13px; color: var(--fg);
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
+  width: 100%;
+}
+textarea { resize: vertical; }
+
+.manual { padding: 8px 12px 0; }
+.toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 12px; font-size: 11px; color: var(--muted);
+}
+#hint.warn { color: var(--ng); }
+main { padding: 0 12px 24px; display: grid; gap: 10px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px;
+}
+.card.page-head {
+  background: none; border: none; padding: 6px 0 0;
+  font-size: 12px; color: var(--muted); font-weight: 600;
+}
+.meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.src {
+  font-size: 12px; color: var(--muted); background: var(--src-bg);
+  border-radius: 6px; padding: 4px 8px; margin: 4px 0 6px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  cursor: pointer;
+}
+.src.open { -webkit-line-clamp: unset; display: block; }
+.dst { white-space: pre-wrap; font-size: 14.5px; }
+.dst.pending::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+.dst.error { color: var(--ng); font-size: 12px; }
+@keyframes blink { 50% { opacity: 0; } }
+.foot { display: flex; justify-content: flex-end; gap: 4px; margin-top: 4px; }
+.card:not(.running) .stop { display: none; }
+.card.running .retry, .card.running .copy { display: none; }
+
+/* ---- 対訳 / 履歴の切り替え ---- */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; padding: 3px 9px; background: var(--card); color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+
+#history { padding-top: var(--head-h, 41px); }
+#history[hidden], #parallel[hidden] { display: none; }
+
+/* ---- 対訳表示 ---- */
+#parallel { position: fixed; inset: 0; overflow: hidden; z-index: 1; }
+#stage { position: absolute; inset: 0; }
+.empty {
+  position: absolute; top: 40%; left: 16px; right: 16px; margin: 0;
+  text-align: center; font-size: 12px; color: var(--muted);
+}
+.pcard {
+  position: absolute; left: 8px; right: 8px;
+  padding: 3px 8px 4px 10px;
+  border-left: 3px solid var(--line);
+  background: var(--bg);
+  font-size: 13px; line-height: 1.55;
+  white-space: pre-wrap;
+  transition: top .08s linear;
+}
+.pcard.col2 { border-left-color: #b9a46a; }
+.pcard.run { color: var(--muted); }
+.pcard.run:empty::before { content: "訳しています…"; font-size: 12px; }
+.pcard.wait::before { content: "…"; color: var(--muted); }
+.pcard.err { color: var(--ng); font-size: 12px; }
+.pcard:hover { border-left-color: var(--accent); }
+
+/* ---- PDF で選んだ文章のハイライト ---- */
+:root { --mark: rgba(255, 210, 0, .45); }
+@media (prefers-color-scheme: dark) { :root { --mark: rgba(255, 210, 0, .3); } }
+.pcard mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+.pcard.hl { background: var(--mark); border-left-color: #d4a500; }
+
+/* ページ・段をまたいでつながった段落 */
+.pcard.cont { font-size: 11px; color: var(--muted); border-left-style: dashed; padding-top: 1px; padding-bottom: 1px; }
+.pcard.joined { border-left-style: double; border-left-width: 4px; }
+
+/* 数式（KaTeX） */
+.pcard .katex { font-size: 1.04em; }
+.pcard.eq { text-align: center; color: var(--fg); overflow-x: auto; white-space: nowrap; border-left-style: dotted; }
+
+#settings input.mini { width: 4.2em; padding: 1px 4px; font-size: 12px; }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>PLaMo 翻訳</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="panel.css">
+  <script src="vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="status" id="status" title="翻訳サーバーの状態">
+      <span class="dot" id="dot"></span><span id="statusText">接続確認中…</span>
+    </div>
+    <div class="actions">
+      <div class="seg" role="tablist">
+        <button id="modeParallel" role="tab" title="PDF の段落の横に訳を並べる">対訳</button>
+        <button id="modeHistory" role="tab" title="選んだ文章の訳の一覧">履歴</button>
+      </div>
+      <button id="settingsBtn" class="icon" title="設定" aria-label="設定">⚙</button>
+    </div>
+  </header>
+
+  <section id="settings" hidden>
+    <label>訳先
+      <select id="target">
+        <option value="auto">自動（英⇄日）</option>
+        <option value="ja">日本語</option>
+        <option value="en">英語</option>
+        <option value="zh-hans">中国語（簡体）</option>
+        <option value="ko">韓国語</option>
+        <option value="de">ドイツ語</option>
+        <option value="fr">フランス語</option>
+      </select>
+    </label>
+    <label>日本語の文体
+      <select id="form">
+        <option value="">指定しない</option>
+        <option value="plain">だ・である</option>
+        <option value="polite">です・ます</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="parallelAuto"> 対訳表示で、画面に入った段落を自動で訳す</label>
+    <label class="check"><input type="checkbox" id="useContext"> 論文タイトルと直前の文章を文脈として渡す</label>
+    <label>用語集（1行に「原語 =&gt; 訳語」）
+      <textarea id="glossary" rows="5" placeholder="policy => 方策&#10;reward shaping => 報酬整形&#10;# で始まる行は無視"></textarea>
+    </label>
+    <label class="check"><input type="checkbox" id="autoServer"> サーバーを自動で起動し、使わないまま <input id="idleMinutes" type="number" min="5" max="600" step="5" class="mini"> 分たったら止める</label>
+    <label>サーバー URL
+      <input id="server" type="url" placeholder="http://127.0.0.1:47820">
+    </label>
+    <label>モデル名
+      <input id="model" type="text" placeholder="plamo-3-translate">
+    </label>
+    <div class="row">
+      <button id="clearCache" class="link">保存した対訳を消す</button>
+    </div>
+  </section>
+
+  <!-- 対訳表示：PDF の段落と同じ高さに訳を置く -->
+  <div id="parallel">
+    <div id="stage"></div>
+    <p id="parallelHint" class="empty">Paperpile で PDF を開くと、段落の横に訳が並びます。<br>開いたばかりのタブでは、一度再読み込みしてください。</p>
+  </div>
+
+  <!-- 履歴表示 -->
+  <div id="history" hidden>
+    <section class="manual">
+      <textarea id="input" rows="2" placeholder="ここに貼り付けて ⌘Enter でも翻訳できます"></textarea>
+    </section>
+    <div class="toolbar">
+      <span id="hint">右クリックの「PLaMo で翻訳」や、上の欄に貼り付けた文章の訳がここに残ります</span>
+      <button id="clearBtn" class="link">履歴を消す</button>
+    </div>
+    <main id="list"></main>
+  </div>
+
+  <template id="cardTpl">
+    <article class="card">
+      <div class="meta"><span class="where"></span><span class="time"></span></div>
+      <div class="src"></div>
+      <div class="dst"></div>
+      <div class="foot">
+        <button class="link copy">コピー</button>
+        <button class="link retry">再翻訳</button>
+        <button class="link stop">停止</button>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

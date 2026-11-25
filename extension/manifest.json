@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "PLaMo Paper Side Translator",
+  "version": "0.4.2",
+  "description": "Paperpile の PDF ビューアで選んだ文章を、ローカルの PLaMo 3 Translate でサイドパネルに翻訳します。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuiF78TylnmW5VUy3HFkkBM0iBZvLuflxy+vt5SCSvGe7IvMAesKqSrFJsVscsl+m6sANS/sRsSX1fuf2FHPQ7q596LZt8oT4UY35jNx+oz43n5PLikL+0btaTKr58YJB/odr6ilbyeB4kKn1iGFg/NxamRICfAMaowLa3FPteJsxsATugG8+vnafiGCvq2dgeDQD62UiWS8E/2LQ9WPo3stiYnoLrjnW1OWDkauwRg3tD1Vs2hxjdHI69je1nOArtrofCi1Gu9b+YLZUJZ4xAAYrBxIA5u2a9pNbr2/cqdtpGmVQ9y8YrcF/6Rd+l/KNMqpWSSGDOXivSgz94+tmcwIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "nativeMessaging",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "PLaMo 翻訳パネルを開く",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.paperpile.com/*"
+      ],
+      "js": [
+        "pagemath.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://app.paperpile.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
+      "description": "翻訳パネルを開く"
+    }
+  }
+}

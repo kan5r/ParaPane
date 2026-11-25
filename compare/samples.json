@@ -1,0 +1,50 @@
+[
+  {
+    "id": "paper-abstract",
+    "label": "論文アブストラクト (英→日)",
+    "target": "ja",
+    "text": "Large language models often fail to generalize to inputs that are longer than those seen during training. We attribute this failure to positional encodings that entangle absolute position with content, and propose a relative scheme that decouples the two. Our method requires no additional parameters and can be applied to existing checkpoints with fewer than 1,000 fine-tuning steps. On three long-context benchmarks, it improves accuracy by up to 12.4 points over rotary embeddings while keeping perplexity on short sequences unchanged. We further show that the gains are largest when the relevant evidence appears far from the query, suggesting that the model learns to attend over longer ranges rather than memorizing positional patterns."
+  },
+  {
+    "id": "paper-method",
+    "label": "論文の手法説明・数式あり (英→日)",
+    "target": "ja",
+    "text": "Let $x_t$ denote the hidden state at step $t$. We update the memory as $m_t = \\alpha m_{t-1} + (1-\\alpha) x_t$, where $\\alpha \\in [0, 1)$ is a learned decay rate. Intuitively, a small $\\alpha$ makes the memory track recent inputs closely, whereas a value close to one yields a long-term summary. Unlike prior work, we do not tie $\\alpha$ across layers; ablations in Section 5 show that this choice accounts for most of the improvement."
+  },
+  {
+    "id": "news",
+    "label": "Webニュース風 (英→日)",
+    "target": "ja",
+    "text": "The city council voted 7–2 on Tuesday to delay the new bike-lane project until next spring, citing higher-than-expected construction costs. Supporters of the plan, who packed the meeting room, said the decision would leave cyclists exposed during the busiest months of the year. The mayor, who had backed the project during her campaign, said she was disappointed but promised to bring a revised budget to the council by March."
+  },
+  {
+    "id": "casual",
+    "label": "口語・慣用句 (英→日)",
+    "target": "ja",
+    "text": "Honestly, I was on the fence about the update, but it turned out to be a game changer. The only catch is that the new settings menu is buried three levels deep, so good luck finding it if you're not tech-savvy. Still, I'd take that over the old version any day."
+  },
+  {
+    "id": "docs",
+    "label": "技術ドキュメント (英→日)",
+    "target": "ja",
+    "text": "If the request times out, the client retries up to three times with exponential backoff. Set `max_retries` to 0 to disable this behavior. Note that retries are only attempted for idempotent methods such as GET and PUT; POST requests are never retried automatically, because doing so could create duplicate resources."
+  },
+  {
+    "id": "email-ja",
+    "label": "ビジネスメール (日→英)",
+    "target": "en",
+    "text": "お世話になっております。先日ご相談いただいた件について、社内で検討した結果、今回は見送らせていただくことになりました。ご期待に沿えず大変申し訳ございません。また別の機会がございましたら、ぜひお声がけいただけますと幸いです。"
+  },
+  {
+    "id": "tech-ja",
+    "label": "技術的な日本語 (日→英)",
+    "target": "en",
+    "text": "本手法では、まず入力画像を16×16のパッチに分割し、各パッチを線形射影によって埋め込みベクトルに変換する。次に、学習可能な位置埋め込みを加えたうえでTransformerエンコーダに入力する。従来の畳み込みニューラルネットワークと比べ、帰納バイアスが弱いぶん大規模データでの事前学習が不可欠となる。"
+  },
+  {
+    "id": "nuance-ja",
+    "label": "曖昧さ・省略の多い日本語 (日→英)",
+    "target": "en",
+    "text": "昨日言ってたやつ、結局どうなった？こっちは一応間に合いそうだけど、向こうの返事次第ではまたやり直しかも。まあ、なんとかなるでしょ。"
+  }
+]

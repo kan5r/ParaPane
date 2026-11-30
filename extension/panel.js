@@ -151,6 +151,17 @@ const mem = new Map();
 let layoutMsg = null;
 let highlights = new Map(); // 段落 id → { start, end }（PDF で選んだ範囲）
 let activeTabId = null;
+// 2 段組で「いま読んでいる段」。PDF で文字を選んだ段落の段にする。
+// 選んだページの外では左段を読んでいるとみなす
+let readCol = null; // { doc, page, right }
+
+// 2 段組のページ（右半分から始まる長い本文の段落があるページ）。
+// 1 段組の中央寄せの数式や短い行を右段と取り違えないよう、長さも見る
+function twoColPages(paras) {
+  const s = new Set();
+  for (const p of paras) if (!p.skip && !p.eq && !p.raw && p.left > 0.45 && p.text.length > 80) s.add(p.page);
+  return s;
+}
 
 function fnv(s) {
   let h = 0x811c9dc5;
@@ -184,13 +195,62 @@ function appendRich(el, text) {
   }
 }
 
+// スクロールのたびに全段落のキーを計算し直さないよう、設定ごとに覚えておく
+let keyMemo = { sig: "", map: new Map() };
 function keyOf(text) {
-  return fnv([text, detectTarget(text, S.target), S.form, S.glossary].join("\u0001"));
+  const sig = [S.target, S.form, S.glossary].join("\u0001");
+  if (keyMemo.sig !== sig || keyMemo.map.size > 5000) keyMemo = { sig, map: new Map() };
+  let k = keyMemo.map.get(text);
+  if (!k) {
+    k = fnv([text, detectTarget(text, S.target), S.form, S.glossary].join("\u0001"));
+    keyMemo.map.set(text, k);
+  }
+  return k;
 }
 
+// スクロールだけのときは、前の layout からのずれ（dy）だけが届く。段落の位置をずらして置き直す
+let scrolledDy = 0;
+let scrollTimer = null;
+function onScroll(msg) {
+  if (activeTabId !== null && msg.tabId !== activeTabId) return;
+  // 先に届いた layout をまだ処理していなければ、ずれはその layout に対するもの
+  if (pendingLayout) {
+    const m = pendingLayout;
+    pendingLayout = null;
+    applyLayout(m);
+  }
+  if (!layoutMsg || msg.doc !== layoutMsg.doc) return;
+  const d = msg.dy - scrolledDy;
+  scrolledDy = msg.dy;
+  for (const p of layoutMsg.paras) {
+    p.top += d;
+    p.bottom += d;
+  }
+  // スクロール中はカードのアニメーションを止める（毎フレーム動き直して、訳が遅れて付いてくる）
+  $("stage").classList.add("scrolling");
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => $("stage").classList.remove("scrolling"), 200);
+  if (S.mode !== "parallel") return;
+  renderParallel();
+  pumpParallel();
+}
+
+// layout は 1 フレームに 1 回だけ処理する。溜まった古い layout は捨てる
+let pendingLayout = null;
 function onLayout(msg) {
   if (activeTabId !== null && msg.tabId !== undefined && msg.tabId !== activeTabId) return;
+  const first = !pendingLayout;
+  pendingLayout = msg;
+  if (first) requestAnimationFrame(() => {
+    const m = pendingLayout;
+    pendingLayout = null;
+    if (m) applyLayout(m);
+  });
+}
+
+function applyLayout(msg) {
   layoutMsg = msg;
+  scrolledDy = 0;
   $("parallelHint").hidden = msg.paras.length > 0;
   if (S.mode !== "parallel") return;
   loadFromStorage(msg.paras);
@@ -202,7 +262,7 @@ function onLayout(msg) {
 async function loadFromStorage(paras) {
   const missing = [];
   for (const p of paras) {
-    if (p.skip || p.eq) continue;
+    if (p.skip || p.eq || p.raw) continue;
     const k = keyOf(transText(p));
     if (!mem.has(k)) {
       mem.set(k, { status: "load", text: "" });
@@ -278,6 +338,18 @@ function drawParallel() {
       stage.append(el);
       cardEls.set(p.id, el);
     }
+    if (p.raw) {
+      // 著者名・所属など：訳さずに原文のまま出す
+      el.className = `pcard raw${p.left > 0.45 ? " col2" : ""}`;
+      const sig = "raw\u0001" + p.text;
+      if (el.dataset.sig !== sig) {
+        el.dataset.sig = sig;
+        el.textContent = p.text;
+      }
+      el.title = "";
+      placed.push({ p, el, h: 0, want: Y(p.top) });
+      continue;
+    }
     if (p.eq) {
       // 数式だけの行：訳さずに数式を描く
       el.className = `pcard eq${p.left > 0.45 ? " col2" : ""}`;
@@ -288,7 +360,7 @@ function drawParallel() {
         appendRich(el, p.tex);
       }
       el.title = p.text;
-      placed.push({ p, el, h: el.offsetHeight, want: Y(p.top) });
+      placed.push({ p, el, h: 0, want: Y(p.top) });
       continue;
     }
     const src = fullText(p);
@@ -318,7 +390,7 @@ function drawParallel() {
         el.textContent = note;
       }
       el.title = src;
-      placed.push({ p, el, h: el.offsetHeight, want: Y(p.top) });
+      placed.push({ p, el, h: 0, want: Y(p.top) });
       continue;
     }
     el.className = `pcard ${status === "done" ? "" : status}${p.left > 0.45 ? " col2" : ""}${joined ? " joined" : ""}`;
@@ -342,29 +414,39 @@ function drawParallel() {
       } else appendRich(el, shownText);
     }
     el.title = src;
-    placed.push({ p, el, h: el.offsetHeight, want: Y(p.top) });
+    placed.push({ p, el, h: 0, want: Y(p.top) });
   }
 
   // 訳文は原文より縦に長くなりがちなので、上から積むと下に行くほどずれる。
   // そこで「いま読んでいる段落」（選択中の段落、なければ画面の上から 3 割の位置にある段落）を
   // 原文とぴったり同じ高さに置き、その上下の訳は重ならないように押し広げる
-  // パネルは 1 段なので、2 段組では左右の段落を PDF 上の高さの順に並べる
-  // （読む順のままだと、右段の図のキャプションなどが左段の訳を大きく押し下げる）
-  placed.sort((x, y) => x.want - y.want || x.p.left - y.p.left);
+  // パネルは 1 段なので、2 段組では訳を読む順（左段 → 右段）に積む。
+  // そろえる段落は「読んでいる段」から選ぶ。左段を読んでいれば右段の訳は左段の訳の下に続き、
+  // 右段を読んでいれば左段の訳は上へ押し出される
+  // カードの高さは、中身を全部書き換えてからまとめて測る（1 枚ずつ測ると、そのたびに再レイアウトが走る）
+  for (const x of placed) x.h = x.el.offsetHeight;
   if (placed.length) {
     const focusY = headH + (vh - headH) * 0.3;
+    const twoCol = twoColPages(layoutMsg.paras);
+    const sel = readCol && readCol.doc === layoutMsg.doc ? readCol : null;
+    const onRight = (p) => twoCol.has(p.page) && p.left > 0.45;
+    const reading = (p) => onRight(p) === (sel?.page === p.page && sel.right);
     let a = placed.findIndex((x) => hmap.has(x.p.id));
     let t = 0;
     if (a >= 0) {
       // 選んだ段落は、訳の先頭を原文の先頭にそろえる
       placed[a].y = placed[a].want;
     } else {
-      // 画面の上から 3 割の位置（読んでいる位置）が段落の何割目にあるかを見て、
-      // 訳の同じ割合の位置をそこにそろえる。スクロールに合わせて訳が連続的に動く
-      for (let i = 0; i < placed.length; i++) if (placed[i].want <= focusY) a = i;
+      // 読んでいる段のうち、画面の上から 3 割の位置（読んでいる位置）のすぐ上から始まる段落を選ぶ。
+      // その位置が段落の何割目にあるかを見て、訳の同じ割合の位置をそこにそろえる。
+      // スクロールに合わせて訳が連続的に動く
+      for (let i = 0; i < placed.length; i++) {
+        const x = placed[i];
+        if (reading(x.p) && x.want <= focusY && (a < 0 || x.want >= placed[a].want)) a = i;
+      }
       if (a < 0) {
-        a = 0;
-        placed[0].y = placed[0].want;
+        a = Math.max(0, placed.findIndex((x) => reading(x.p)));
+        placed[a].y = placed[a].want;
       } else {
         const x = placed[a];
         const top = x.want;
@@ -403,7 +485,7 @@ function nextParagraph() {
   const vh = layoutMsg.vh;
   const rank = (p) => (p.bottom > 0 && p.top < vh ? 0 : p.top >= vh ? 1 : 2);
   const cands = layoutMsg.paras
-    .filter((p) => !p.skip && !p.eq && !mem.has(keyOf(transText(p))))
+    .filter((p) => !p.skip && !p.eq && !p.raw && !mem.has(keyOf(transText(p))))
     .sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? b.top - a.top : a.top - b.top));
   return cands[0] || null;
 }
@@ -414,7 +496,7 @@ function previousPair(p) {
   const i = paras.findIndex((q) => q.id === p.id);
   for (let j = i - 1; j >= 0 && j >= i - 4; j--) {
     const q = paras[j];
-    if (q.skip || q.eq || q.head === p.head) continue; // 同じ段落の切れ端は飛ばす
+    if (q.skip || q.eq || q.raw || q.head === p.head) continue; // 同じ段落の切れ端は飛ばす
     const e = mem.get(keyOf(transText(q)));
     if (e?.status === "done") return [{ source: transText(q), translation: e.text }];
   }
@@ -476,6 +558,12 @@ function pumpParallel() {
 function onHighlight(msg) {
   if (activeTabId !== null && msg.tabId !== activeTabId) return;
   highlights = new Map(msg.items.map((i) => [i.id, i]));
+  // 選択を消しても、読んでいる段は覚えておく。段をまたぐ選択では、選び終えた側の段にする
+  const last = msg.items.length && layoutMsg?.paras.find((p) => p.id === msg.items[msg.items.length - 1].id);
+  if (last) {
+    const right = twoColPages(layoutMsg.paras).has(last.page) && last.left > 0.45;
+    readCol = { doc: layoutMsg.doc, page: last.page, right };
+  }
   for (const el of cardEls.values()) el.classList.remove("hl");
   renderParallel();
 }
@@ -730,9 +818,15 @@ async function main() {
   const port = chrome.runtime.connect({ name: "panel" });
   port.postMessage({ type: "hello", windowId: win.id });
   port.onMessage.addListener((msg) => {
-    if (msg.type === "layout") onLayout(msg);
-    if (msg.type === "highlight") onHighlight(msg);
     if (msg.type === "selection") translateSelection(msg);
+  });
+  // 段落の位置と選択は、background を通さずに content script から直接受け取る（中継のぶん遅れるため）
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!sender.tab || sender.tab.windowId !== win.id) return;
+    const m = { ...msg, tabId: sender.tab.id };
+    if (msg.type === "layout") onLayout(m);
+    else if (msg.type === "scroll") onScroll(m);
+    else if (msg.type === "highlight") onHighlight(m);
   });
 
   // タブを切り替えたら、そのタブの段落を取り直す

@@ -127,6 +127,8 @@ main { padding: 0 12px 24px; display: grid; gap: 10px; }
   white-space: pre-wrap;
   transition: top .08s linear;
 }
+/* スクロール中は動きを付けない（毎フレーム動き直して、訳が遅れて付いてくる） */
+#stage.scrolling .pcard { transition: none; }
 .pcard.col2 { border-left-color: #b9a46a; }
 .pcard.run { color: var(--muted); }
 .pcard.run:empty::before { content: "訳しています…"; font-size: 12px; }
@@ -146,6 +148,7 @@ main { padding: 0 12px 24px; display: grid; gap: 10px; }
 
 /* 数式（KaTeX） */
 .pcard .katex { font-size: 1.04em; }
+.pcard.raw { color: var(--muted); border-left-style: dotted; }
 .pcard.eq { text-align: center; color: var(--fg); overflow-x: auto; white-space: nowrap; border-left-style: dotted; }
 
 #settings input.mini { width: 4.2em; padding: 1px 4px; font-size: 12px; }

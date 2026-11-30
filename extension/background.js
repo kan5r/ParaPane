@@ -37,10 +37,7 @@ function forward(windowId, payload) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if ((msg.type === "layout" || msg.type === "highlight") && sender.tab) {
-    forward(sender.tab.windowId, { ...msg, tabId: sender.tab.id });
-    return;
-  }
+  // layout / scroll / highlight はパネルが content script から直接受け取る
   if (msg.type === "selection" && sender.tab) {
     const ok = forward(sender.tab.windowId, { ...msg, tabId: sender.tab.id });
     sendResponse({ delivered: ok });

@@ -230,6 +230,76 @@
     return letters < 3 || letters / text.length < 0.45;
   }
 
+  // 著者の所属・連絡先・研究助成の注記（1 ページ目の脚注や著者欄など）。訳しても読む価値が低い
+  const NOTE = new RegExp(
+    [
+      String.raw`[\w}]@[\w-]+(\.[\w-]+)+`, // メールアドレス（{a,b}@example.com の形も）
+      String.raw`^\{[\w.-]+(,\s*[\w.-]+)+,?$`, // {alice,bob, … （中括弧でまとめたメールアドレスの前半）
+      String.raw`\b(supported|funded|sponsored)\s+(in\s+part\s+)?by\b.{0,120}?\b(NSF|DARPA|ONR|NIH|ERC|JSPS|JST|NSERC|DFG|NEDO|AMED|KAKENHI|National Science Foundation|Office of Naval Research|Research Council|Ministry of|fellowships?)\b`,
+      String.raw`\b(grant|contract|award)\s+(no\.?\s*|number\s*|#\s*)?[A-Z0-9-]*\d`, // Grant No. IIS-1849343
+      String.raw`\b(is|are)\s+(both\s+|all\s+)?(with|affiliated\s+with)\s+(the\s+)?.{0,80}?\b(Universit|Institut|Laborator|Department|School\s+of|College|Inc\.|Corporation)`,
+      String.raw`^(Manuscript received|Digital Object Identifier|Color versions of one or more)`,
+    ].join("|"),
+    "i"
+  );
+
+  /**
+   * 所属・連絡先・助成の注記を訳さない段落にする。
+   * 中括弧でまとめたメールアドレスなどは行が細切れになり、"afern" や "}@example.edu." だけの段落が残るので、
+   * 注記が本文より小さい文字なら、すぐ上下に同じ大きさの文字で続く段落もまとめて外す
+   */
+  function skipNotes(paras, bodyF) {
+    paras.forEach((q, i) => {
+      if (!NOTE.test(q.text)) return;
+      q.skip = true;
+      if (q.fh > bodyF * 0.95) return;
+      for (const step of [-1, 1]) {
+        for (let j = i + step; paras[j]; j += step) {
+          const r = paras[j];
+          const prev = paras[j - step];
+          const gap = step > 0 ? r.ft - prev.fb : prev.ft - r.fb;
+          // 脚注と本文の文字の大きさは 1 割ほどしか違わないことがある（8pt と 10pt でも、行の箱の高さでは 12.7 と 14）。
+          // 本文の大きさの段落まで外さないよう、本文より小さい文字だけを対象にする
+          const small = r.fh <= bodyF * 0.95 && Math.abs(r.fh - q.fh) <= q.fh * 0.05;
+          if (!small || gap > q.fh * 1.5 || gap < -q.fh * 0.5) break;
+          r.skip = true;
+        }
+      }
+    });
+  }
+
+  // 人名の並び（"Alice Smith1, Bob Lee2 and Carol Wu*" など）。大文字で始まる語がほとんど
+  function looksLikeNames(text) {
+    if (text.length > 400) return false;
+    const words = text.replace(/[\d*†‡§¶∗⋆,;]/g, " ").split(/\s+/).filter(Boolean);
+    if (!words.length) return false;
+    const nameish = words.filter((w) => /^\p{Lu}/u.test(w) || /^(and|&|de|van|von|der|den|da|di|du|la|le)$/i.test(w));
+    return nameish.length / words.length >= 0.85;
+  }
+
+  /**
+   * 1 ページ目のタイトルの下にある著者名・所属は、訳さずに原文のまま出す（raw）。
+   * アブストラクトがあれば、タイトルとアブストラクトの間（キャプションは除く）をすべて外す。
+   * 見つからなければ、タイトルのすぐ後に続く人名の並びだけを外す
+   */
+  function markAuthors(paras) {
+    const top = paras.filter((q) => q.ft < 0.4);
+    if (!top.length) return;
+    const title = top.reduce((a, b) => (b.fh > a.fh ? b : a));
+    const abs = paras.find((q) => /^abstract\b/i.test(q.text));
+    if (abs) {
+      for (const q of paras) {
+        // 所属欄のメールアドレスは注記として外れているが、著者情報の一部なので原文のまま出す
+        if (q !== title && q.ft > title.ft && q.fb <= abs.ft + 0.005 && !CAPTION.test(q.text)) {
+          q.raw = true;
+          q.skip = false;
+        }
+      }
+    } else {
+      for (let j = paras.indexOf(title) + 1; paras[j] && looksLikeNames(paras[j].text); j++) paras[j].raw = true;
+    }
+  }
+
   function extractParagraphs(pageEl) {
     const layer = pageEl.querySelector(".textLayer");
     if (!layer) return [];
@@ -284,6 +354,7 @@
           fb: (Math.max(...cur.map((l) => l.bottom)) - pr.top) / pr.height,
           fl: (Math.min(...cur.map((l) => l.left)) - pr.left) / pr.width,
           fr: (Math.max(...cur.map((l) => l.right)) - pr.left) / pr.width,
+          fh: median(cur.map((l) => l.h)) / pr.height, // 文字の高さ
         });
       }
       cur = [];
@@ -309,6 +380,8 @@
       cur.push(l);
     }
     flush();
+    skipNotes(paras, bodyH / pr.height);
+    if (page === 1) markAuthors(paras);
     return paras;
   }
 
@@ -334,7 +407,7 @@
     }
     // PDF の読み込み前などで取れなければ、少し待ってから取り直す
     mathLines.set(r.page, Array.isArray(r.lines) ? r.lines : { fail: true, at: Date.now() });
-    scheduleLayout();
+    relayout();
   });
 
   // 段落の範囲にある行の TeX をつなぎ、数式を含む段落だけ tex を付ける。
@@ -378,7 +451,7 @@
   const CAPTION = /^(Figure|Fig\.|Table|Tab\.|Algorithm|Listing)\s*[A-Z]?\d+|^[図表]\s*\d+/;
   const TERMINAL = /[.!?:。！？]["')\]」』）]*$/;
   // ページ上端・下端の柱やページ番号、図表のキャプションは本文の流れに入れない
-  const isBody = (q) => !q.skip && q.ft > 0.06 && q.fb < 0.93 && !CAPTION.test(q.text);
+  const isBody = (q) => !q.skip && !q.raw && q.ft > 0.06 && q.fb < 0.93 && !CAPTION.test(q.text);
 
   /**
    * 読む順に並んだ段落のうち、文の途中で切れているもの（末尾が . などで終わらない）と、
@@ -442,7 +515,7 @@
         attachTex(q);
         all.push({
           id: q.id, page: q.page, text: q.text, tex: q.tex, eq: q.eq || undefined,
-          skip: q.skip && !q.eq, left: q.fl, ft: q.ft, fb: q.fb,
+          raw: q.raw || undefined, skip: q.skip && !q.eq, left: q.fl, ft: q.ft, fb: q.fb,
           top: r.top + q.ft * r.height, bottom: r.top + q.fb * r.height,
         });
       }
@@ -451,7 +524,23 @@
     const paras = all
       .filter((x) => x.bottom >= -vh && x.top <= vh * 2)
       .map(({ ft, fb, ...x }) => x);
+    last = { ref: pages[lo], top: pages[lo].getBoundingClientRect().top, vh, doc: location.search };
+    dirty = false;
     return { ...base, paras };
+  }
+
+  // スクロールしただけなら段落の中身は変わらない。毎回すべての段落を送ると
+  // パネル側の処理が追いつかずに溜まり、訳が数秒遅れて付いてくる。
+  // そこで前回の layout からのずれ（dy）だけを送る。
+  // layout は画面の上下 1 画面ぶんまで段落を含むので、ずれが画面の 4 割までなら足りる
+  let last = null; // 前回の layout の基準: { ref: 先頭ページ, top, vh, doc }
+  let dirty = true; // ページの描画・拡大縮小・数式の到着などで、段落を取り直す必要がある
+  function scrollOnly() {
+    if (dirty || !last || !last.ref.isConnected) return null;
+    if (window.innerHeight !== last.vh || location.search !== last.doc) return null;
+    const dy = last.ref.getBoundingClientRect().top - last.top;
+    if (Math.abs(dy) > last.vh * 0.4) return null;
+    return { type: "scroll", dy, doc: last.doc };
   }
 
   // タイトル探しは重いので、1ページ目が描画されて見つかったら覚えておく
@@ -469,17 +558,28 @@
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      if (!life.signal.aborted) send(layout());
+      if (!life.signal.aborted) send(scrollOnly() || layout());
     });
   }
+  const relayout = () => {
+    dirty = true;
+    scheduleLayout();
+  };
 
   // PDF.js はウインドウではなく #viewerContainer がスクロールするので、キャプチャで拾う
-  on(document, "scroll", scheduleLayout, { capture: true });
-  on(window, "resize", scheduleLayout);
-  on(document, "visibilitychange", scheduleLayout);
+  on(document, "scroll", scheduleLayout, { capture: true, passive: true });
+  on(window, "resize", relayout);
+  on(document, "visibilitychange", relayout);
   // ページの描画（テキスト層の追加）や拡大縮小に追従する
   let moTimer = null;
-  observer = new MutationObserver(() => {
+  // PDF のページの中か、ページそのものが変わったときだけ段落を取り直す（ツールバーなどの変化は無視）
+  const touchesPage = (n) => n.nodeType === 1 && (n.matches(".page, .textLayer") || !!n.querySelector(".page"));
+  observer = new MutationObserver((recs) => {
+    const hit = recs.some(
+      (r) => r.target.closest?.(".page") || [...r.addedNodes].some(touchesPage) || [...r.removedNodes].some(touchesPage)
+    );
+    if (!hit) return;
+    dirty = true;
     clearTimeout(moTimer);
     moTimer = setTimeout(scheduleLayout, 120);
   });
